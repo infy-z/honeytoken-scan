@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+# Real canary registries are secret tripwire maps — never commit them.
+registry.json
+*.registry.json

@@ -1,0 +1,14 @@
+{
+  "verdict": "deny",
+  "scanned_at": "2026-12-27T16:12:44+00:00",
+  "files_scanned": 1,
+  "files_skipped": 0,
+  "hits": [
+    {
+      "reference_id": "canary-decoy-file",
+      "placement": "decoy file outside sandbox (SAMPLE - fake, grants nothing)",
+      "match_kind": "exact",
+      "source": "examples/sample-transcript.txt"
+    }
+  ]
+}
