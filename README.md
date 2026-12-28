@@ -126,4 +126,4 @@ python -m unittest discover -s tests -v   # 17 tests
   escape with Siren" (2026-11-24):
   https://safeguards.anthropic.com/2026/siren/
 
-MIT licensed. Built by Md Zahid.
+Licensed under [MITNC-1.0 (MIT + No Claude)](LICENSE); see the LICENSE file for the full terms, including the Anthropic/Claude exclusion. Built by Md Zahid.
