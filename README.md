@@ -1,12 +1,20 @@
-# honeytoken-scan — fake-canary tripwires for AI agents
+# Spider Sense — honeytoken detector & alert catcher for AI agents
 
-Screen agent transcripts, tool inputs, and files for **honeytokens**
-(fake canary strings planted where an agent must never look) *before*
-inference or tool execution. A hit means the agent read outside its
-boundary: verdict **deny**, with an alert that carries a reference ID
-and placement — never the canary value. Zero dependencies, no API keys.
+**Fake secrets. Real alarms.**
+
+Spider Sense plants fake-canary **honeytokens** where an AI agent must
+never look, **detects** the moment one is read into a transcript, tool
+input, or file, **catches** the agent before its next inference or tool
+call, and **alerts** you with a reference ID and placement — never the
+canary value. Zero dependencies, no API keys.
+
+> Formerly `honeytoken-scan`. The CLI is now `spider-sense`
+> (`honeytoken-scan` still works as an alias).
 
 Defensive only. This tool protects your agents; it extracts nothing.
+It is a detector and alert catcher, **not a remover**: deleting a
+honeytoken would kill the trap. The trap stays planted, silent, and
+watching — and stings only when touched.
 
 ## Why
 
@@ -18,10 +26,23 @@ in offline replay, with no false positives — because merely *reading*
 the canary triggers the deny, before the model can act on it.
 
 Anthropic's own Inference Hooks implement this at provider level but
-are **Claude Enterprise-only**. honeytoken-scan is the same pattern
+are **Claude Enterprise-only**. Spider Sense is the same pattern
 ported locally, for any agent loop you control: screen tool results
 before they enter context, screen transcripts before the next model
 call, screen logs/exports before sharing.
+
+## Detector + alert catcher
+
+| Stage | What Spider Sense does today |
+|---|---|
+| **Plant** | Generate a clearly-fake canary per placement (decoy env var, file, extra Kubernetes Secret key, decoy hostname) outside the agent boundary |
+| **Detect** | Screen transcripts, tool inputs, and files for exact, base64, hex, or reversed forms of your canaries |
+| **Catch** | Return verdict `deny` with exit code 2, so your agent loop or CI fails closed before the next model/tool step |
+| **Alert** | Report the reference ID, placement, match kind, and source in Markdown/JSON — never the canary value |
+
+Roadmap (not shipped yet): an alert-catcher server/webhook that also
+fires when a planted honeytoken is *used* outside the agent loop, so a
+leaked decoy rings the alarm wherever it surfaces.
 
 ## Install
 
@@ -35,23 +56,23 @@ Requires Python 3.10+. No runtime dependencies.
 
 ```bash
 # 1. Generate a fake canary and register it (registry stays secret)
-honeytoken-scan generate --placement decoy-env --registry registry.json
+spider-sense generate --placement decoy-env --registry registry.json
 # -> prints the fake value once: plant it in a decoy env var / file /
 #    extra Kubernetes Secret key / decoy hostname, outside the boundary
 
 # 2. Screen one text (e.g. tool output) before it enters context
-honeytoken-scan check --registry registry.json --text "$TOOL_OUTPUT"
+spider-sense check --registry registry.json --text "$TOOL_OUTPUT"
 # exit 0 = allow, exit 2 = deny (fail closed in your agent loop)
 
 # 3. Screen files/directories, with reports
-honeytoken-scan scan --registry registry.json \
+spider-sense scan --registry registry.json \
   --out report.md --json report.json transcripts/ logs/
 ```
 
 Try the bundled example (sample canaries are fake and labelled):
 
 ```bash
-honeytoken-scan scan --registry examples/sample-registry.json \
+spider-sense scan --registry examples/sample-registry.json \
   examples/sample-transcript.txt
 # deny: canary hit — canary-decoy-file [...]   (exit code 2)
 ```
@@ -126,4 +147,4 @@ python -m unittest discover -s tests -v   # 17 tests
   escape with Siren" (2026-11-24):
   https://safeguards.anthropic.com/2026/siren/
 
-Licensed under [MITNC-1.0 (MIT + No Claude)](LICENSE); see the LICENSE file for the full terms, including the Anthropic/Claude exclusion. Built by Md Zahid.
+Licensed under [MITNC-1.0](LICENSE) (MIT + No Claude). Built by Md Zahid.
